@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bitcoin Purchasing Power DSS: เปรียบเทียบ Bitcoin กับเงินเฟ้อสหรัฐฯ ด้วยข้อมูลรายเดือน">
+<title>Bitcoin Purchasing Power DSS | ECON408</title>
+<style>
+:root{
+ --bg:#081321;--bg2:#0d1d30;--panel:#112238;--panel2:#152b43;--line:#29435b;
+ --text:#f3f7fb;--muted:#a9bacb;--soft:#d3deea;--gold:#e9bd67;--blue:#86bdff;
+ --teal:#55d6b5;--red:#ff8792;--green:#65d8ab;--shadow:0 18px 48px rgba(0,0,0,.22)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 10% -8%,#17354a 0%,#0c1a2b 34%,var(--bg) 72%);color:var(--text);font:15px/1.65 "Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+a{color:var(--blue)}
+.wrap{max-width:1160px;margin:auto;padding:26px 22px 60px}
+.hero{padding:10px 0 27px;border-bottom:1px solid #2a4056}
+.brandline{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.brandmark{width:48px;height:48px;display:grid;place-items:center;border:1px solid #47766e;border-radius:15px;background:linear-gradient(145deg,#173e48,#13293b);box-shadow:0 9px 25px #0004;flex:0 0 auto}
+.brandname{font-size:13px;letter-spacing:.14em;font-weight:900;color:#edf7f5;display:block}
+.brandmeta{font-size:10px;letter-spacing:.16em;color:#8eabb8;font-weight:750;display:block}
+.eyebrow{font-size:11px;color:var(--teal);font-weight:850;letter-spacing:.16em}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.13;letter-spacing:-.035em;margin:9px 0 12px;font-weight:900}
+h1 span{background:linear-gradient(90deg,#f0cc83,#69d4c2 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:#b9c8d6;max-width:780px;font-size:16px}
+.pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;border:1px solid #53657a;background:#17283b;color:#dce8f2}
+.pill.demo{border-color:#876b3e;background:#332b1e;color:#f4dba2}
+.pill.real{border-color:#387866;background:#17372f;color:#a8f1d5}
+.panel{background:linear-gradient(145deg,rgba(18,38,59,.97),rgba(12,27,45,.99));border:1px solid var(--line);border-radius:19px;padding:23px;margin:19px 0;box-shadow:var(--shadow)}
+h2{font-size:21px;line-height:1.3;margin:0 0 5px;letter-spacing:-.015em}
+h3{font-size:15px;margin:0 0 8px;color:#e8f0f6}
+.sub{margin:0 0 17px;color:var(--muted);font-size:13px}
+.muted{color:var(--muted)}.small{font-size:12px}.tiny{font-size:11px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.data-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid #3a566f;background:#1a334c;color:#edf5fa;border-radius:11px;padding:10px 15px;font-weight:780;cursor:pointer;transition:filter .15s ease,transform .15s ease,border-color .15s ease}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn.primary{background:linear-gradient(120deg,#e9bd67,#d9d28a);border-color:#e9c778;color:#14202a}
+.btn.subtle{background:#11243a}
+.btn[aria-pressed="true"]{background:linear-gradient(120deg,#e9bd67,#d9d28a);border-color:#e9c778;color:#14202a}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.file-control{display:inline-flex;align-items:center;gap:8px}
+.file-control input{max-width:210px;color:var(--muted);font-size:12px}
+.statusline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid #2e4a61;background:#0e2033;border-radius:12px}
+.statusline strong{font-size:13px}
+.statusline .details{font-size:12px;color:var(--muted)}
+.notice,.info,.error{border-radius:11px;padding:11px 13px;font-size:12px;margin:13px 0 0}
+.notice{background:#2e291e;border:1px solid #6b5935;color:#f2dda9}
+.info{background:#142a40;border:1px solid #31577d;color:#cde5ff}
+.error{display:none;background:#3b1e29;border:1px solid #79404c;color:#ffb5bb}
+.controls{display:grid;grid-template-columns:minmax(230px,1.1fr) minmax(300px,1.5fr) minmax(190px,.8fr);gap:13px;margin:15px 0}
+.control-card{background:linear-gradient(145deg,#10243a,#0d1c2e);border:1px solid #2a4259;border-radius:14px;padding:15px;min-width:0}
+.control-card label,.control-label{display:block;font-size:12px;color:#c2d0dc;font-weight:800;margin-bottom:7px}
+.control-card select,.control-card input[type=number]{width:100%;min-width:0;background:#091827;border:1px solid #38536b;border-radius:9px;padding:10px 11px;color:var(--text)}
+.horizons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.horizons .btn{padding:10px 5px;font-size:13px}
+.hint{font-size:11px;line-height:1.5;color:#91a8ba;margin:7px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:16px 0}
+.kpi{background:linear-gradient(145deg,#112940,#0d1d30);border:1px solid #2a455c;border-radius:14px;padding:15px;min-width:0}
+.kpi .label{font-size:11px;color:#aabccc;font-weight:800;line-height:1.4;min-height:31px}
+.kpi .value{font-size:clamp(19px,2.4vw,28px);font-weight:900;line-height:1.3;margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .foot{font-size:10px;color:#8fa6b9;margin-top:4px}
+.positive{color:var(--green)!important}.negative{color:var(--red)!important}.gold{color:var(--gold)}
+.chartbox{background:linear-gradient(145deg,#0e1e31,#0a1828);border:1px solid #294258;border-radius:15px;padding:15px;min-width:0;position:relative}
+.chartbox h3{margin-bottom:2px}.chartbox .sub{font-size:11px;margin:0 0 8px}
+.chart-canvas{width:100%;height:clamp(280px,34vw,390px);display:block}
+.chart-small{width:100%;height:280px;display:block}
+.legend{font-size:11px;color:#afbfce;display:flex;gap:13px;flex-wrap:wrap;margin:8px 0 0}
+.legend-item{display:inline-flex;align-items:center;gap:6px}
+.legend-line{width:19px;height:3px;border-radius:3px;display:inline-block}
+.tablewrap{overflow-x:auto;border:1px solid #294258;border-radius:12px;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:720px;background:#0d1c2d}
+th,td{padding:10px 11px;text-align:right;border-bottom:1px solid #263c52;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{color:#b6c5d2;background:#13283e;font-weight:800}
+td{color:#e0e8ef}td:first-child,th:first-child{text-align:left}
+tr:last-child td{border-bottom:0}tr.selected td{background:#1c3548}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}
+.summary-text{padding:13px 15px;border-radius:12px;border:1px solid #36556b;background:#12293d;color:#d4e4ef;font-size:13px;margin-top:13px}
+details{border-top:1px solid #294158;padding:13px 0}
+summary{cursor:pointer;font-weight:800;color:#e4edf5}
+details p,details li{color:var(--muted);font-size:13px}
+.formula{background:#0b1a2a;border:1px solid #2b4258;border-radius:8px;padding:10px 12px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;margin:7px 0}
+footer{text-align:center;color:#8fa5b7;font-size:12px;padding:26px 0 0;border-top:1px solid #263b50;margin-top:26px}
+.hidden{display:none!important}
+@media(max-width:850px){.controls{grid-template-columns:1fr 1fr}.control-card:last-child{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wrap{padding:16px 12px 42px}.panel{padding:16px;margin:14px 0}.hero{padding-bottom:22px}.hero h1{font-size:35px}.hero p{font-size:14px}.controls,.grid2{grid-template-columns:1fr}.control-card:last-child{grid-column:auto}.section-head{align-items:stretch}.data-actions{width:100%}.data-actions>.btn,.file-control{flex:1}.file-control{flex-direction:column;align-items:stretch}.file-control input{max-width:100%;width:100%}.kpi{padding:12px}.kpi .value{font-size:21px}.chart-canvas{height:300px}.chart-small{height:260px}}
+@media(max-width:380px){.horizons{gap:5px}.horizons .btn{font-size:12px}.brandmeta{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="brandline">
+  <div class="brandmark" aria-label="Bitcoin Purchasing Power DSS logo">
+   <svg viewBox="0 0 48 48" width="34" height="34" role="img" aria-label="เหรียญพร้อมกราฟ">
+    <circle cx="24" cy="24" r="18" fill="none" stroke="#e9bd67" stroke-width="2.4"/>
+    <path d="M14 30.5 20.5 23.5 25 27l9-11" fill="none" stroke="#62d8c5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29 16h5v5" fill="none" stroke="#62d8c5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+   </svg>
+  </div>
+  <div><span class="brandname">PURCHASING POWER</span><span class="brandmeta">ECON408 · DECISION SUPPORT SYSTEM</span></div>
+ </div>
+ <div class="eyebrow">BITCOIN &amp; US INFLATION</div>
+ <h1>Bitcoin Purchasing<br><span>Power DSS</span></h1>
+ <p>เปรียบเทียบว่าการถือ Bitcoin ช่วยรักษากำลังซื้อเมื่อเทียบกับเงินเฟ้อสหรัฐฯ ได้หรือไม่ โดยใช้ข้อมูลรายเดือนจริงหรือข้อมูลตัวอย่างที่ระบุชัดเจน</p>
+</header>
+
+<section class="panel" id="dataSection">
+ <div class="section-head">
+  <div><h2>1. เลือกชุดข้อมูล</h2><p class="sub">เริ่มจากข้อมูลตัวอย่างเพื่อทดลอง หรืออัปโหลด CSV ของคุณ</p></div>
+  <span id="sourcePill" class="pill demo">ข้อมูลตัวอย่างจำลอง</span>
+ </div>
+ <div class="data-actions">
+  <button class="btn primary" id="demoBtn" type="button">ใช้ข้อมูลตัวอย่าง</button>
+  <label class="btn subtle file-control" for="csvFile">อัปโหลด CSV <input type="file" id="csvFile" accept=".csv,text/csv" multiple aria-label="เลือกไฟล์ CSV"></label>
+  <button class="btn subtle" id="templateBtn" type="button">ดาวน์โหลด CSV ตัวอย่าง</button>
+ </div>
+ <div class="statusline" aria-live="polite">
+  <strong id="dataStatus">กำลังเตรียมข้อมูลตัวอย่าง</strong>
+  <span class="details" id="dataDetails"></span>
+ </div>
+ <div class="notice"><b>ข้อมูลตัวอย่างไม่ใช่ข้อมูลตลาดจริง</b> ใช้เพื่อทดลองการทำงานของเว็บไซต์เท่านั้น เมื่อต้องการผลวิจัย ให้ใช้ CSV ที่รวมราคา BTC/USD รายเดือนและ US CPI รายเดือนจากแหล่งข้อมูลที่ตรวจสอบได้</div>
+ <div class="error" id="errorBox" role="alert"></div>
+ <details>
+  <summary>เตรียมไฟล์ CSV อย่างไร?</summary>
+  <p><b>วิธีง่ายสุด:</b> ดาวน์โหลด CSV 2 ไฟล์จาก <a href="https://fred.stlouisfed.org/series/CBBTCUSD" target="_blank" rel="noopener">FRED – CBBTCUSD</a> (ราคา Bitcoin รายวันจาก Coinbase) และ <a href="https://fred.stlouisfed.org/series/CPIAUCSL" target="_blank" rel="noopener">FRED – CPIAUCSL</a> (CPI รายเดือน) แล้วเลือกอัปโหลดพร้อมกันหรือทีละไฟล์ ไม่ต้องแก้ไฟล์เอง ระบบใช้ราคาวันสุดท้ายที่มีข้อมูลของแต่ละเดือน และจับคู่เดือนให้</p>
+  <p>หรือรวมเป็นไฟล์เดียว โดยใช้หัวคอลัมน์:</p>
+  <div class="formula">date,btc_price,us_cpi</div>
+  <p class="small">วันที่ต้องเป็น YYYY-MM หรือ YYYY-MM-DD ต้องมีเดือนที่ตรงกันอย่างน้อย 13 เดือน หากบางเดือนไม่มี CPI (เช่น ต.ค. 2025 ที่สหรัฐฯ ไม่ได้เผยแพร่เพราะรัฐบาลปิดทำการ) ระบบจะไม่เติมค่าแทน และจะตัดช่วงที่เริ่มหรือจบในเดือนนั้นออก</p>
+ </details>
+</section>
+
+<section class="panel" id="explorerSection">
+ <div class="section-head">
+  <div><h2>2. ทดลองดูผลจากช่วงเวลาที่เลือก</h2><p class="sub">เลือกเดือนเริ่มต้น แล้วเปรียบเทียบการถือ 1, 3, 6 และ 12 เดือนจากจุดเริ่มต้นเดียวกัน</p></div>
+  <span class="pill">HISTORICAL PERIOD EXPLORER</span>
+ </div>
+ <div class="controls">
+  <div class="control-card">
+   <label for="startMonth">เดือนเริ่มต้นลงทุน</label>
+   <select id="startMonth" aria-label="เลือกเดือนเริ่มต้น"></select>
+   <p class="hint">แสดงเฉพาะเดือนที่มีข้อมูลต่อเนื่องอีก 12 เดือน เพื่อให้เปรียบเทียบทั้ง 4 ระยะจากจุดเริ่มต้นเดียวกันได้</p>
+  </div>
+  <div class="control-card">
+   <span class="control-label">ระยะเวลาถือครอง</span>
+   <div class="horizons" role="group" aria-label="เลือกระยะเวลาถือครอง">
+    <button class="btn horizon-btn" type="button" data-month="1" aria-pressed="false">1 เดือน</button>
+    <button class="btn horizon-btn" type="button" data-month="3" aria-pressed="false">3 เดือน</button>
+    <button class="btn horizon-btn" type="button" data-month="6" aria-pressed="false">6 เดือน</button>
+    <button class="btn horizon-btn" type="button" data-month="12" aria-pressed="true">12 เดือน</button>
+   </div>
+   <p class="hint">ระยะเวลาที่เลือกจะเปลี่ยนข้อมูลปลายงวดและเส้นกราฟจริงตามชุดข้อมูล</p>
+  </div>
+  <div class="control-card">
+   <label for="investment">เงินลงทุนเริ่มต้น (USD)</label>
+   <input id="investment" type="number" min="1" max="100000000" step="100" value="10000" inputmode="decimal">
+   <p class="hint">ใช้แสดงมูลค่าพอร์ตตัวอย่าง ไม่จำเป็นต่อการคำนวณอัตราผลตอบแทน</p>
+  </div>
+ </div>
+ <div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="label">Bitcoin เปลี่ยนแปลงสะสม</div><div class="value" id="btcReturnKpi">—</div><div class="foot">จากเดือนเริ่มต้นถึงเดือนสุดท้าย</div></div>
+  <div class="kpi"><div class="label">เงินเฟ้อสะสม (CPI)</div><div class="value" id="inflationKpi">—</div><div class="foot">การเปลี่ยนแปลงระดับราคา</div></div>
+  <div class="kpi"><div class="label">กำลังซื้อของ Bitcoin</div><div class="value" id="realReturnKpi">—</div><div class="foot">หลังปรับด้วยเงินเฟ้อแล้ว</div></div>
+  <div class="kpi"><div class="label">มูลค่าพอร์ตหลังปรับเงินเฟ้อ</div><div class="value" id="realValueKpi">—</div><div class="foot">คิดเป็น USD ณ เดือนเริ่มต้น</div></div>
+ </div>
+ <div class="chartbox">
+  <h3 id="periodChartTitle">กราฟเส้น: การเปลี่ยนแปลงตลอด 12 เดือน</h3>
+  <p class="sub">ทุกเส้นเริ่มต้นที่ดัชนี 100 · แกนซ้าย: Bitcoin และกำลังซื้อ · แกนขวา: CPI · แสดงค่ารายเดือนจากชุดข้อมูล</p>
+  <canvas id="periodChart" class="chart-canvas" role="img" aria-label="กราฟเส้นดัชนี Bitcoin, CPI และกำลังซื้อจากข้อมูลรายเดือน"></canvas>
+  <div class="legend">
+   <span class="legend-item"><i class="legend-line" style="background:#e9bd67"></i>มูลค่า Bitcoin</span>
+   <span class="legend-item"><i class="legend-line" style="background:#86bdff"></i>ระดับราคา CPI (แกนขวา)</span>
+   <span class="legend-item"><i class="legend-line" style="background:#55d6b5"></i>กำลังซื้อจากการถือ Bitcoin</span>
+   <span class="legend-item"><i class="legend-line" style="background:#8295a8;height:1px;border-top:1px dashed #8295a8"></i>จุดฐาน 100</span>
+  </div>
+ </div>
+ <div class="summary-text" id="periodInsight">เลือกข้อมูลและระยะเวลาเพื่อดูผลเปรียบเทียบ</div>
+ <h3 style="margin-top:21px">เปรียบเทียบทั้ง 4 ระยะจากเดือนเริ่มต้นเดียวกัน</h3>
+ <p class="small muted">ตารางนี้ช่วยให้เห็นว่าถ้าซื้อในเดือนเดียวกัน แต่ถือครองนานต่างกัน ผลลัพธ์จะเปลี่ยนไปอย่างไร</p>
+ <div class="tablewrap">
+  <table id="horizonTable">
+   <thead><tr><th>ระยะถือครอง</th><th>เดือนสิ้นสุด</th><th>BTC สะสม</th><th>เงินเฟ้อสะสม</th><th>กำลังซื้อเปลี่ยนแปลง</th><th>มูลค่าพอร์ตจริง*</th></tr></thead>
+   <tbody></tbody>
+  </table>
+ </div>
+ <p class="tiny muted" style="margin-top:8px">* มูลค่าพอร์ตจริงแสดงเป็นกำลังซื้อเทียบกับ USD ณ เดือนเริ่มต้น ไม่ใช่มูลค่าตลาดในอนาคต</p>
+</section>
+
+<section class="panel" id="researchSection">
+ <div class="section-head">
+  <div><h2>3. ภาพรวมข้อมูลย้อนหลังทั้งหมด</h2><p class="sub">วิเคราะห์ทุกช่วงเวลาที่เป็นไปได้ในชุดข้อมูลแบบ rolling windows สำหรับ 1, 3, 6 และ 12 เดือน</p></div>
+  <button class="btn subtle" id="downloadBtn" type="button">ดาวน์โหลดผลวิเคราะห์ CSV</button>
+ </div>
+ <div class="grid2">
+  <div class="chartbox">
+   <h3>ค่าเฉลี่ยผลตอบแทนตามระยะถือครอง</h3>
+   <p class="sub">ค่าเฉลี่ย BTCRET, INF และ REALRET (log return, %)</p>
+   <canvas id="meanChart" class="chart-small" role="img" aria-label="กราฟเส้นค่าเฉลี่ยผลตอบแทน Bitcoin เงินเฟ้อ และผลตอบแทนจริง"></canvas>
+   <div class="legend">
+    <span class="legend-item"><i class="legend-line" style="background:#e9bd67"></i>BTCRET</span>
+    <span class="legend-item"><i class="legend-line" style="background:#86bdff"></i>INF</span>
+    <span class="legend-item"><i class="legend-line" style="background:#55d6b5"></i>REALRET</span>
+   </div>
+  </div>
+  <div class="chartbox">
+   <h3>สัดส่วนช่วงเวลาที่ชนะเงินเฟ้อ</h3>
+   <p class="sub">Success Rate = สัดส่วนของหน้าต่างที่ REALRET &gt; 0</p>
+   <canvas id="successChart" class="chart-small" role="img" aria-label="กราฟเส้น Success Rate ตามระยะถือครอง"></canvas>
+   <div class="legend"><span class="legend-item"><i class="legend-line" style="background:#55d6b5"></i>Success Rate</span></div>
+  </div>
+ </div>
+ <div class="tablewrap">
+  <table id="statsTable">
+   <thead><tr><th>ระยะถือครอง</th><th>จำนวนหน้าต่าง</th><th>BTCRET เฉลี่ย</th><th>INF เฉลี่ย</th><th>REALRET เฉลี่ย</th><th>Median REALRET</th><th>SD REALRET</th><th>Success Rate</th></tr></thead>
+   <tbody></tbody>
+  </table>
+ </div>
+ <p class="small muted" id="statsNote" style="margin-top:10px"></p>
+</section>
+
+<section class="panel">
+ <h2>วิธีอ่านผลและข้อจำกัด</h2>
+ <div class="grid2">
+  <div class="control-card"><h3 class="positive">กำลังซื้อเปลี่ยนแปลงเป็นบวก</h3><p class="small muted">ในช่วงเวลานั้น มูลค่า Bitcoin เพิ่มขึ้นมากกว่าระดับราคาสินค้าโดยรวมที่วัดจาก CPI</p></div>
+  <div class="control-card"><h3 class="negative">กำลังซื้อเปลี่ยนแปลงเป็นลบ</h3><p class="small muted">ในช่วงเวลานั้น มูลค่า Bitcoin เพิ่มขึ้นน้อยกว่าเงินเฟ้อ หรือราคาลดลง</p></div>
+ </div>
+ <details><summary>ระบบคำนวณอย่างไร?</summary>
+  <div class="formula">BTCRET(h,t) = 100 × ln(Pₜ / Pₜ₋ₕ)</div>
+  <div class="formula">INF(h,t) = 100 × ln(CPIₜ / CPIₜ₋ₕ)</div>
+  <div class="formula">REALRET(h,t) = BTCRET(h,t) − INF(h,t)</div>
+  <p>REALRET มากกว่า 0 หมายถึง Bitcoin ชนะเงินเฟ้อในหน้าต่างเวลานั้น ส่วนกราฟดัชนีฐาน 100 ใช้อัตราส่วนราคาและ CPI เพื่อให้ผู้ใช้เห็นเส้นทางการเปลี่ยนแปลงรายเดือน ตัวเลขสรุปใน Period Explorer แสดงเป็นร้อยละทั่วไป (simple return) เพื่อให้อ่านง่าย ขณะที่สถิติย้อนหลังใช้ log return ตามสมการวิจัย</p>
+ </details>
+ <details><summary>ข้อจำกัดที่ควรรู้</summary>
+  <ul>
+   <li>ข้อมูลตัวอย่างเป็นข้อมูลสังเคราะห์เพื่อสาธิต ไม่ใช่ข้อมูลตลาดจริงและห้ามนำไปอ้างเป็นผลวิจัย</li>
+   <li>ผลการวิเคราะห์ขึ้นอยู่กับคุณภาพ วันที่ และความถี่ของไฟล์ CSV ที่อัปโหลด</li>
+   <li>หน้าต่างถือครองที่ทับซ้อนกันมีความสัมพันธ์กัน จึงไม่ควรตีความว่าแต่ละหน้าต่างเป็นอิสระต่อกัน</li>
+   <li>เมื่อใช้ไฟล์ FRED ราคา BTC เป็นราคาปลายเดือน แต่ CPI เป็นค่าดัชนีของทั้งเดือน</li>
+   <li>ไม่รวมค่าธรรมเนียม ภาษี spread และต้นทุนการเก็บรักษา Bitcoin</li>
+   <li>ผลย้อนหลังไม่ใช่การพยากรณ์หรือคำแนะนำการลงทุน</li>
+  </ul>
+ </details>
+ <details><summary>แหล่งข้อมูลที่แนะนำ</summary>
+  <ul>
+   <li>ราคา BTC/USD: <a href="https://fred.stlouisfed.org/series/CBBTCUSD" target="_blank" rel="noopener">FRED – CBBTCUSD</a></li>
+   <li>ดัชนีราคาผู้บริโภคสหรัฐฯ: <a href="https://fred.stlouisfed.org/series/CPIAUCSL" target="_blank" rel="noopener">FRED – CPIAUCSL</a></li>
+  </ul>
+ </details>
+</section>
+<footer>Bitcoin Purchasing Power DSS · ECON408<br>เครื่องมือเพื่อการศึกษาและสนับสนุนการวิเคราะห์ ไม่ใช่คำแนะนำการลงทุน</footer>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const HORIZONS=[1,3,6,12];
+const COLORS={btc:'#e9bd67',cpi:'#86bdff',real:'#55d6b5',muted:'#a9bacb',grid:'#294258'};
+let activeData=[],dataKind='demo',dataLabel='ข้อมูลตัวอย่างจำลอง',statsCache=[];
+let selectedHorizon=12;
+let resizeTimer=null;
+
+function fmt(v,d=2){return Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function signed(v,d=2){return (v>0?'+':'')+fmt(v,d)+'%';}
+function money(v){return 'US$'+Number(v).toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2});}
+function showError(message){$('errorBox').textContent=message;$('errorBox').style.display='block';}
+function clearError(){$('errorBox').textContent='';$('errorBox').style.display='none';}
+function monthLabel(key){const y=Math.floor(key/12),m=(key%12)+1;return y+'-'+String(m).padStart(2,'0');}
+function monthIndex(date){const match=/^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(date);if(!match)return null;const y=Number(match[1]),m=Number(match[2]);if(m<1||m>12)return null;return y*12+(m-1);}
+
+function parseCSVRows(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(quoted){
+   if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}
+   else if(ch==='"')quoted=false;
+   else cell+=ch;
+  }else{
+   if(ch==='"'&&cell.length===0)quoted=true;
+   else if(ch===','){row.push(cell);cell='';}
+   else if(ch==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell='';}
+   else cell+=ch;
+  }
+ }
+ if(quoted)throw new Error('พบเครื่องหมายอัญประกาศใน CSV ที่ไม่ครบคู่');
+ if(cell.length||row.length){row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()!==''))rows.push(row);}
+ return rows;
+}
+const DATE_COLS=['date','observation_date'],BTC_COLS=['btc_price','cbbtcusd','close'],CPI_COLS=['us_cpi','cpiaucsl','cpiaucns'];
+// อ่านไฟล์เดียว คืนค่า {btc:Map, cpi:Map} โดยใช้เดือนเป็นคีย์ (ข้อมูลรายวันใช้วันสุดท้ายของเดือน)
+function parseCSV(text,name){
+ const matrix=parseCSVRows(String(text).replace(/^\uFEFF/,''));
+ if(matrix.length<2)throw new Error(name+': ไม่พบข้อมูลในไฟล์');
+ const header=matrix[0].map(v=>v.trim().toLowerCase());
+ const find=names=>header.findIndex(h=>names.includes(h));
+ const dateIx=find(DATE_COLS),btcIx=find(BTC_COLS),cpiIx=find(CPI_COLS);
+ if(dateIx<0||(btcIx<0&&cpiIx<0))throw new Error(name+': ต้องมีคอลัมน์ date (หรือ observation_date) และ btc_price / CBBTCUSD / Close หรือ us_cpi / CPIAUCSL');
+ const out={btc:new Map(),cpi:new Map()},seen=new Set();
+ for(let i=1;i<matrix.length;i++){
+  const r=matrix[i],at=name+' แถว '+(i+1);
+  if(r.length!==header.length)throw new Error(at+': จำนวนคอลัมน์ไม่ถูกต้อง');
+  const date=r[dateIx].trim(),key=monthIndex(date);
+  if(key===null)throw new Error(at+': วันที่ต้องเป็น YYYY-MM หรือ YYYY-MM-DD');
+  if(seen.has(date))throw new Error(at+': วันที่ซ้ำ '+date);
+  seen.add(date);
+  for(const [field,ix] of [['btc',btcIx],['cpi',cpiIx]]){
+   if(ix<0)continue;
+   const raw=r[ix].trim().replace(/,/g,'');
+   if(raw===''||raw==='.'||raw.toLowerCase()==='null')continue;
+   const value=Number(raw);
+   if(!Number.isFinite(value)||value<=0)throw new Error(at+': ราคา BTC และ CPI ต้องเป็นตัวเลขมากกว่า 0');
+   const old=out[field].get(key);
+   if(!old||date>old.date)out[field].set(key,{date,value});
+  }
+ }
+ return out;
+}
+function mergeSeries(btc,cpi){
+ const both=[...btc.keys()].filter(k=>cpi.has(k)).sort((a,b)=>a-b);
+ if(both.length<13)throw new Error('ข้อมูล BTC และ CPI ต้องมีเดือนตรงกันอย่างน้อย 13 เดือน');
+ const data=[];
+ for(let k=both[0];k<=both[both.length-1];k++){
+  if(!btc.has(k))throw new Error('ไม่มีราคา BTC ของเดือน '+monthLabel(k));
+  data.push({date:monthLabel(k),key:k,btc:btc.get(k).value,cpi:cpi.has(k)?cpi.get(k).value:null});
+ }
+ if(HORIZONS.some(h=>!data.some((d,i)=>i>=h&&d.cpi!==null&&data[i-h].cpi!==null)))throw new Error('ค่า CPI ขาดมากเกินไป คำนวณไม่ได้');
+ return data;
+}
+
+function seededRandom(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function makeDemoData(){
+ const rand=seededRandom(4082026);let price=320,cpi=233.7;const data=[];
+ function gaussian(){const u=Math.max(rand(),1e-9),v=Math.max(rand(),1e-9);return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+ for(let i=0;i<132;i++){
+  if(i>0){
+   const cycle=.012*Math.sin(i*.22)+.009*Math.cos(i*.073);
+   const volatility=(i%37<8)?.19:.115;
+   const btcLog=.012+cycle+volatility*gaussian();
+   const cpiLog=.0020+.00025*Math.sin(i*.19)+.00035*gaussian();
+   price*=Math.exp(btcLog);cpi*=Math.exp(cpiLog);
+  }
+  const year=2015+Math.floor(i/12),month=(i%12)+1,key=year*12+(month-1);
+  data.push({date:monthLabel(key),key,btc:price,cpi});
+ }
+ return data;
+}
+
+function calculateWindow(data,start,h,investment){
+ const base=data[start],end=data[start+h];
+ if(!base||!end||base.cpi===null||end.cpi===null)return null;
+ const btcRatio=end.btc/base.btc,cpiRatio=end.cpi/base.cpi;
+ const btcLog=100*Math.log(btcRatio),infLog=100*Math.log(cpiRatio),realLog=btcLog-infLog;
+ const btcSimple=(btcRatio-1)*100,infSimple=(cpiRatio-1)*100,realSimple=(btcRatio/cpiRatio-1)*100;
+ return {h,startDate:base.date,endDate:end.date,btcRatio,cpiRatio,btcLog,infLog,realLog,btcSimple,infSimple,realSimple,nominalValue:investment*btcRatio,realValue:investment*btcRatio/cpiRatio};
+}
+function mean(a){return a.reduce((s,v)=>s+v,0)/a.length;}
+function median(a){const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function sampleSd(a){if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1));}
+function computeRollingStats(data){
+ return HORIZONS.map(h=>{
+  const b=[],c=[],r=[];
+  for(let i=h;i<data.length;i++){
+   const x=calculateWindow(data,i-h,h,1);
+   if(!x)continue;
+   b.push(x.btcLog);c.push(x.infLog);r.push(x.realLog);
+  }
+  return {h,n:r.length,btc:mean(b),inf:mean(c),real:mean(r),median:median(r),sd:sampleSd(r),success:100*r.filter(v=>v>0).length/r.length};
+ });
+}
+
+function setData(data,kind,label){
+ activeData=data;dataKind=kind;dataLabel=label|| (kind==='demo'?'ข้อมูลตัวอย่างจำลอง':'ไฟล์ CSV ที่อัปโหลด');
+ statsCache=computeRollingStats(activeData);
+ const startSelect=$('startMonth');startSelect.innerHTML='';
+ const lastStart=activeData.length-13;
+ for(let i=0;i<=lastStart;i++){if(activeData[i].cpi===null)continue;const opt=document.createElement('option');opt.value=String(i);opt.textContent=activeData[i].date;startSelect.appendChild(opt);}
+ startSelect.value=startSelect.options[startSelect.options.length-1].value;
+ $('sourcePill').textContent=kind==='demo'?'ข้อมูลตัวอย่างจำลอง':'ข้อมูลจาก CSV';
+ $('sourcePill').className='pill '+(kind==='demo'?'demo':'real');
+ $('dataStatus').textContent=kind==='demo'?'พร้อมใช้งาน · ข้อมูลจำลอง':'ตรวจสอบไฟล์แล้ว · พร้อมวิเคราะห์';
+ $('dataDetails').textContent=activeData.length+' เดือน · '+activeData[0].date+' ถึง '+activeData[activeData.length-1].date+' · '+dataLabel+(activeData.some(d=>d.cpi===null)?' · ไม่มีค่า CPI: '+activeData.filter(d=>d.cpi===null).map(d=>d.date).join(', ')+' (ไม่นำช่วงที่เริ่มหรือจบเดือนนี้มาคำนวณ)':'');
+ clearError();renderAll();
+}
+
+function updateHorizonButtons(){document.querySelectorAll('.horizon-btn').forEach(btn=>{const on=Number(btn.dataset.month)===selectedHorizon;btn.setAttribute('aria-pressed',String(on));});}
+function renderExplorer(){
+ if(!activeData.length)return;
+ const start=Number($('startMonth').value||0),invest=Number($('investment').value);
+ if(!Number.isFinite(invest)||invest<=0||invest>100000000){showError('กรุณากรอกเงินลงทุนเริ่มต้นระหว่าง 1 ถึง 100,000,000 USD');return;}
+ clearError();updateHorizonButtons();
+ const r=calculateWindow(activeData,start,selectedHorizon,invest);
+ if(!r)['btcReturnKpi','inflationKpi','realReturnKpi','realValueKpi'].forEach(id=>{$(id).textContent='—';$(id).className='value';});
+ else{
+ $('btcReturnKpi').textContent=signed(r.btcSimple);$('btcReturnKpi').className='value '+(r.btcSimple>=0?'positive':'negative');
+ $('inflationKpi').textContent=signed(r.infSimple);$('inflationKpi').className='value';
+ $('realReturnKpi').textContent=signed(r.realSimple);$('realReturnKpi').className='value '+(r.realSimple>=0?'positive':'negative');
+ $('realValueKpi').textContent=money(r.realValue);$('realValueKpi').className='value '+(r.realValue>=invest?'positive':'negative');
+  $('periodChartTitle').textContent='กราฟเส้น: การเปลี่ยนแปลงตลอด '+selectedHorizon+' เดือน ('+r.startDate+' ถึง '+r.endDate+')';
+ }
+ if(!r)$('periodChartTitle').textContent='กราฟเส้น: การเปลี่ยนแปลงตลอด '+selectedHorizon+' เดือน';
+ const series=getPeriodSeries(start,selectedHorizon);
+ drawPeriodLineChart($('periodChart'),series.labels,series.series);
+ const win=!r?'':r.realSimple>0?'สูงกว่าเงินเฟ้อ':r.realSimple<0?'ต่ำกว่าเงินเฟ้อ':'เท่ากับเงินเฟ้อ';
+ $('periodInsight').textContent=!r?'เดือนสิ้นสุดของช่วงนี้ไม่มีค่า CPI จึงคำนวณไม่ได้ กรุณาเลือกเดือนเริ่มต้นหรือระยะถือครองอื่น':`หากลงทุน ${money(invest)} ในเดือน ${r.startDate} และถือ ${selectedHorizon} เดือน: มูลค่า Bitcoin เปลี่ยนแปลง ${signed(r.btcSimple)} ขณะที่ระดับราคาเพิ่มขึ้น ${signed(r.infSimple)} กำลังซื้อจึง ${win} ${signed(r.realSimple)} มูลค่าพอร์ตปลายงวดเท่ากับ ${money(r.nominalValue)} หรือคิดเป็นกำลังซื้อเทียบกับเดือนเริ่มต้น ${money(r.realValue)}.`;
+ const tbody=$('horizonTable').querySelector('tbody');
+ tbody.innerHTML=HORIZONS.map(h=>{const x=calculateWindow(activeData,start,h,invest);const active=h===selectedHorizon;if(!x)return `<tr class="${active?'selected':''}"><td>${h} เดือน</td><td>${activeData[start+h].date}</td><td colspan="4">ไม่มีค่า CPI</td></tr>`;return `<tr class="${active?'selected':''}"><td>${h} เดือน${active?' ✓':''}</td><td>${x.endDate}</td><td class="${x.btcSimple>=0?'positive':'negative'}">${signed(x.btcSimple)}</td><td>${signed(x.infSimple)}</td><td class="${x.realSimple>=0?'positive':'negative'}">${signed(x.realSimple)}</td><td>${money(x.realValue)}</td></tr>`;}).join('');
+}
+function getPeriodSeries(start,h){
+ const data=activeData.slice(start,start+h+1),base=data[0];
+ return {labels:data.map(x=>x.date),series:[
+  {name:'มูลค่า Bitcoin',color:COLORS.btc,axis:'left',values:data.map(x=>100*x.btc/base.btc)},
+  {name:'ระดับราคา CPI',color:COLORS.cpi,axis:'right',values:data.map(x=>x.cpi===null?null:100*x.cpi/base.cpi)},
+  {name:'กำลังซื้อจากการถือ Bitcoin',color:COLORS.real,axis:'left',values:data.map(x=>x.cpi===null?null:100*(x.btc/base.btc)/(x.cpi/base.cpi))}
+ ]};
+}
+
+function drawPeriodLineChart(canvas,labels,series){
+ const rect=canvas.getBoundingClientRect();const cssW=Math.max(280,Math.floor(rect.width||canvas.parentElement.clientWidth||700));
+ const cssH=Math.max(235,Math.floor(rect.height||320));const dpr=Math.min(2.5,window.devicePixelRatio||1);
+ canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cssW,cssH);
+ const left=58,right=58,top=20,bottom=48,pw=cssW-left-right,ph=cssH-top-bottom;
+ const leftSeries=series.filter(s=>s.axis!=='right'),rightSeries=series.filter(s=>s.axis==='right');
+ function extent(items){const vals=items.flatMap(s=>s.values).filter(v=>v!==null);let mn=Math.min(...vals,100),mx=Math.max(...vals,100);if(mx-mn<.001){mx+=.5;mn-=.5;}const pad=Math.max((mx-mn)*.12,.25);return {min:mn-pad,max:mx+pad};}
+ const L=extent(leftSeries),R=extent(rightSeries);
+ const x=i=>left+(labels.length<=1?pw/2:i/(labels.length-1)*pw);
+ const yL=v=>top+(L.max-v)/(L.max-L.min)*ph,yR=v=>top+(R.max-v)/(R.max-R.min)*ph;
+ ctx.font='11px system-ui,sans-serif';ctx.lineWidth=1;ctx.strokeStyle=COLORS.grid;ctx.fillStyle=COLORS.muted;
+ for(let k=0;k<=4;k++){
+  const val=L.max-(L.max-L.min)*k/4,yy=top+ph*k/4;
+  ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(cssW-right,yy);ctx.stroke();
+  ctx.textAlign='right';ctx.fillText(val.toFixed(1),left-8,yy+4);
+  const rightVal=R.max-(R.max-R.min)*k/4;ctx.textAlign='left';ctx.fillText(rightVal.toFixed(2),cssW-right+8,yy+4);
+ }
+ series.forEach(s=>{
+  const yy=s.axis==='right'?yR:yL;ctx.beginPath();
+  s.values.forEach((v,i)=>{if(v===null)return;if(i===0||s.values[i-1]===null)ctx.moveTo(x(i),yy(v));else ctx.lineTo(x(i),yy(v));});
+  ctx.strokeStyle=s.color;ctx.lineWidth=2.8;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+  const indexes=new Set([0,s.values.length-1]);if(s.values.length>5)for(let i=3;i<s.values.length-1;i+=3)indexes.add(i);
+  indexes.forEach(i=>{if(s.values[i]===null)return;ctx.beginPath();ctx.arc(x(i),yy(s.values[i]),3.2,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();});
+ });
+ const maxTicks=Math.max(2,Math.min(7,labels.length,Math.floor(pw/62))),step=Math.max(1,Math.ceil((labels.length-1)/(maxTicks-1)));
+ ctx.fillStyle='#c1cfdb';ctx.font='10px system-ui,sans-serif';ctx.textAlign='center';
+ for(let i=0;i<labels.length-1-step/2;i+=step)ctx.fillText(labels[i],x(i),cssH-20);
+ ctx.fillText(labels[labels.length-1],x(labels.length-1),cssH-20);
+ ctx.save();ctx.translate(13,top+ph/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#a9bacb';ctx.textAlign='center';ctx.font='10px system-ui,sans-serif';ctx.fillText('ดัชนี Bitcoin / กำลังซื้อ',0,0);ctx.restore();
+ ctx.save();ctx.translate(cssW-12,top+ph/2);ctx.rotate(Math.PI/2);ctx.fillStyle=COLORS.cpi;ctx.textAlign='center';ctx.font='10px system-ui,sans-serif';ctx.fillText('ดัชนี CPI',0,0);ctx.restore();
+}
+
+function drawLineChart(canvas,labels,series,options={}){
+ const rect=canvas.getBoundingClientRect();const cssW=Math.max(280,Math.floor(rect.width||canvas.parentElement.clientWidth||700));
+ const cssH=Math.max(235,Math.floor(rect.height||300));const dpr=Math.min(2.5,window.devicePixelRatio||1);
+ canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cssW,cssH);
+ if(!labels.length||!series.length)return;
+ const left=58,right=18,top=18,bottom=48,pw=cssW-left-right,ph=cssH-top-bottom;
+ let values=series.flatMap(s=>s.values).filter(Number.isFinite);
+ let min=Math.min(...values),max=Math.max(...values);
+ if(options.baseline!==undefined){min=Math.min(min,options.baseline);max=Math.max(max,options.baseline);}
+ if(max-min<.0001){max+=1;min-=1;}
+ const padding=(max-min)*.12;min-=padding;max+=padding;
+ const x=i=>left+(labels.length<=1?pw/2:(i/(labels.length-1))*pw);
+ const y=v=>top+(max-v)/(max-min)*ph;
+ ctx.font='11px system-ui, sans-serif';ctx.lineWidth=1;ctx.strokeStyle=COLORS.grid;ctx.fillStyle=COLORS.muted;
+ for(let k=0;k<=4;k++){const val=max-(max-min)*k/4,yy=y(val);ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(cssW-right,yy);ctx.stroke();ctx.textAlign='right';ctx.fillText(val.toFixed(1),left-8,yy+4);}
+ if(options.baseline!==undefined){ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='#8295a8';ctx.beginPath();ctx.moveTo(left,y(options.baseline));ctx.lineTo(cssW-right,y(options.baseline));ctx.stroke();ctx.restore();}
+ series.forEach(s=>{
+  ctx.beginPath();s.values.forEach((v,i)=>{if(i===0)ctx.moveTo(x(i),y(v));else ctx.lineTo(x(i),y(v));});
+  ctx.strokeStyle=s.color;ctx.lineWidth=2.7;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+  const indices=new Set([0,s.values.length-1]);if(s.values.length>5)for(let i=3;i<s.values.length-1;i+=3)indices.add(i);
+  indices.forEach(i=>{ctx.beginPath();ctx.arc(x(i),y(s.values[i]),3.1,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();});
+ });
+ const maxTicks=Math.max(2,Math.min(7,labels.length,Math.floor(pw/62))),step=Math.max(1,Math.ceil((labels.length-1)/(maxTicks-1)));
+ ctx.fillStyle='#c1cfdb';ctx.font='10px system-ui, sans-serif';ctx.textAlign='center';
+ for(let i=0;i<labels.length-1-step/2;i+=step)ctx.fillText(labels[i],x(i),cssH-20);
+ ctx.fillText(labels[labels.length-1],x(labels.length-1),cssH-20);
+ if(options.baseline!==undefined){ctx.fillStyle='#8295a8';ctx.textAlign='left';ctx.fillText('ฐาน 100',left+5,y(options.baseline)-6);}
+}
+
+function renderStats(){
+ const r=statsCache;
+ $('statsTable').querySelector('tbody').innerHTML=r.map(x=>`<tr><td>${x.h} เดือน</td><td>${x.n}</td><td>${signed(x.btc)}</td><td>${signed(x.inf)}</td><td class="${x.real>=0?'positive':'negative'}">${signed(x.real)}</td><td>${signed(x.median)}</td><td>${x.sd===null?'—':fmt(x.sd)+'%'}</td><td>${fmt(x.success)}%</td></tr>`).join('');
+ $('statsNote').textContent=`ข้อมูล ${activeData.length} เดือน (${activeData[0].date} ถึง ${activeData[activeData.length-1].date}) · คำนวณหน้าต่างที่เป็นไปได้ทั้งหมด: 1 เดือน ${r[0].n} ช่วง, 3 เดือน ${r[1].n} ช่วง, 6 เดือน ${r[2].n} ช่วง และ 12 เดือน ${r[3].n} ช่วง หน้าต่างเวลาทับซ้อนกัน จึงไม่เป็นอิสระต่อกัน`;
+ drawLineChart($('meanChart'),r.map(x=>x.h+'M'),[
+  {name:'BTCRET',color:COLORS.btc,values:r.map(x=>x.btc)},
+  {name:'INF',color:COLORS.cpi,values:r.map(x=>x.inf)},
+  {name:'REALRET',color:COLORS.real,values:r.map(x=>x.real)}
+ ],{});
+ drawLineChart($('successChart'),r.map(x=>x.h+'M'),[{name:'Success rate',color:COLORS.real,values:r.map(x=>x.success)}],{});
+}
+function renderAll(){renderExplorer();renderStats();}
+
+function downloadFile(filename,content){
+ const blob=new Blob(['\uFEFF'+content],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function downloadTemplate(){
+ const sample=makeDemoData().slice(0,13);const lines=['date,btc_price,us_cpi',...sample.map(r=>`${r.date},${r.btc.toFixed(4)},${r.cpi.toFixed(4)}`)];
+ downloadFile('bitcoin_cpi_csv_format_example_synthetic.csv',lines.join('\n'));
+}
+function downloadAnalysis(){
+ const header=['holding_months','n_windows','mean_btc_return_log_pct','mean_inflation_log_pct','mean_real_return_log_pct','median_real_return_log_pct','sd_real_return_log_pct','success_rate_pct'];
+ const lines=[header.join(','),...statsCache.map(r=>[r.h,r.n,r.btc,r.inf,r.real,r.median,r.sd===null?'':r.sd,r.success].join(','))];
+ downloadFile('bitcoin_purchasing_power_analysis.csv',lines.join('\n'));
+}
+
+$('demoBtn').addEventListener('click',()=>{pending={btc:null,cpi:null};setData(makeDemoData(),'demo','สร้างขึ้นเพื่อสาธิตเท่านั้น');$('dataSection').scrollIntoView({behavior:'smooth',block:'start'});});
+$('templateBtn').addEventListener('click',downloadTemplate);
+let pending={btc:null,cpi:null};
+$('csvFile').addEventListener('change',async e=>{
+ const files=[...(e.target.files||[])];if(!files.length)return;
+ clearError();$('dataStatus').textContent='กำลังตรวจสอบไฟล์…';$('dataDetails').textContent=files.map(f=>f.name).join(', ');
+ try{
+  for(const file of files){
+   const part=parseCSV(await file.text(),file.name);
+   for(const field of ['btc','cpi'])if(part[field].size)pending[field]={map:part[field],name:file.name};
+  }
+  if(!pending.btc||!pending.cpi){
+   $('dataStatus').textContent=pending.btc?'ได้ราคา BTC แล้ว · เลือกไฟล์ CPI ต่อ':'ได้ CPI แล้ว · เลือกไฟล์ราคา BTC ต่อ';
+   $('dataDetails').textContent='กราฟด้านล่างยังเป็นชุดข้อมูลก่อนหน้า';
+  }else{
+   const label=[...new Set([pending.btc.name,pending.cpi.name])].join(' + ');
+   setData(mergeSeries(pending.btc.map,pending.cpi.map),'upload',label);
+   pending={btc:null,cpi:null};
+   $('explorerSection').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+ }
+ catch(ex){pending={btc:null,cpi:null};$('dataStatus').textContent='ไฟล์ไม่ผ่านการตรวจสอบ';$('dataDetails').textContent='ยังคงใช้ชุดข้อมูลก่อนหน้า';showError(ex.message);}
+ e.target.value='';
+});
+$('startMonth').addEventListener('change',renderExplorer);
+document.querySelectorAll('.horizon-btn').forEach(btn=>btn.addEventListener('click',()=>{selectedHorizon=Number(btn.dataset.month);renderExplorer();}));
+$('investment').addEventListener('input',()=>{if($('investment').value==='')return;renderExplorer();});
+$('investment').addEventListener('change',renderExplorer);
+$('downloadBtn').addEventListener('click',downloadAnalysis);
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(activeData.length)renderAll();},120);});
+
+// Start with a clearly labelled synthetic dataset so the page is useful immediately.
+setData(makeDemoData(),'demo','สร้างขึ้นเพื่อสาธิตเท่านั้น');
+})();
+</script>
+</body>
+</html>
